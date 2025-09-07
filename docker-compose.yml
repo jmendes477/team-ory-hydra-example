@@ -1,0 +1,36 @@
+version: "3.8"
+
+services:
+  hydra:
+    image: oryd/hydra:v2.2.0
+    command: serve all --dev
+    environment:
+      - DSN=memory
+      - URLS_SELF_ISSUER=http://hydra:4444/
+      - URLS_LOGIN=http://login-consent:3000/login
+      - URLS_CONSENT=http://login-consent:3000/consent
+      - URLS_LOGOUT=http://login-consent:3000/logout
+    ports:
+      - "4444:4444" # Public
+      - "4445:4445" # Admin
+    networks:
+      - hydra-net
+
+  login-consent:
+    build: ./login-consent
+    ports:
+      - "3000:3000"
+    environment:
+      - HYDRA_ADMIN_URL=http://hydra:4445
+    networks:
+      - hydra-net
+
+  hydra-frontend:
+    build: ./hydra-frontend
+    ports:
+      - "3001:80"
+    networks:
+      - hydra-net
+
+networks:
+  hydra-net:
